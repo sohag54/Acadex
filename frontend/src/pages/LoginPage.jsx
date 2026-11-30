@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { GraduationCap, Eye, EyeOff, Lock, Mail, ArrowRight, Zap, ShieldCheck, BookOpen, Brain, BarChart3, FileText, Trophy, Sparkles, Target, Clock, Users } from 'lucide-react';
+import { GraduationCap, Eye, EyeOff, Lock, Mail, ArrowRight, BookOpen, Brain, BarChart3, FileText, Trophy, Sparkles, Target, Clock, Users } from 'lucide-react';
 
 export const LoginPage = () => {
-  const { login, googleLogin, demoStudentLogin, demoAdminLogin } = useAuth();
+  const { login, googleLogin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || '/dashboard';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,7 +19,7 @@ export const LoginPage = () => {
   const formatAuthError = (err) => {
     const code = err.code || err.message || '';
     if (code.includes('api-key-not-valid') || code.includes('invalid-api-key')) {
-      return 'Firebase API Key is missing or invalid in frontend/.env. Please configure your Firebase credentials, or use the "⚡ Quick Demo Sign-In" buttons below to test instantly!';
+      return 'Firebase API Key is missing or invalid in frontend/.env. Please configure your Firebase credentials.';
     }
     if (code.includes('user-not-found') || code.includes('wrong-password') || code.includes('invalid-credential')) {
       return 'Invalid email or password. Please verify your credentials.';
@@ -48,7 +50,7 @@ export const LoginPage = () => {
       if (ADMIN_EMAILS.includes(userEmail)) {
         navigate('/admin/dashboard');
       } else {
-        navigate('/dashboard');
+        navigate(from);
       }
     } catch (err) {
       setErrorMessage(formatAuthError(err));
@@ -65,24 +67,12 @@ export const LoginPage = () => {
       if (ADMIN_EMAILS.includes(userEmail)) {
         navigate('/admin/dashboard');
       } else {
-        navigate('/dashboard');
+        navigate(from);
       }
     } catch (err) {
       setErrorMessage(formatAuthError(err));
       setLoading(false);
     }
-  };
-
-  const handleDemoStudent = async () => {
-    setLoading(true);
-    await demoStudentLogin();
-    navigate('/dashboard');
-  };
-
-  const handleDemoAdmin = async () => {
-    setLoading(true);
-    await demoAdminLogin();
-    navigate('/admin/dashboard');
   };
 
   const features = [
@@ -218,31 +208,6 @@ export const LoginPage = () => {
               </p>
             </div>
 
-            {/* Quick Demo Login */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2.5 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block text-center">
-                ⚡ Quick Demo Sign-In
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={handleDemoStudent}
-                  disabled={loading}
-                  className="w-full py-2.5 px-2.5 rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-600 hover:text-white transition-all duration-200 flex items-center justify-center gap-1.5 border border-indigo-100 dark:border-indigo-900 cursor-pointer"
-                >
-                  <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" /> Student Demo
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDemoAdmin}
-                  disabled={loading}
-                  className="w-full py-2.5 px-2.5 rounded-xl bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300 text-xs font-bold hover:bg-rose-600 hover:text-white transition-all duration-200 flex items-center justify-center gap-1.5 border border-rose-100 dark:border-rose-900 cursor-pointer"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Admin Demo
-                </button>
-              </div>
-            </div>
-
             {errorMessage && (
               <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-medium text-center">
                 {errorMessage}
@@ -262,7 +227,7 @@ export const LoginPage = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@acadex.edu"
+                    placeholder="student@university.edu"
                     className="w-full pl-10 pr-4 py-3 text-sm rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all placeholder:text-slate-400"
                   />
                 </div>

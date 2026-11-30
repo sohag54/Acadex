@@ -71,36 +71,7 @@ export const MockTestRunPage = () => {
         }
       } catch (err) {
         console.error('Error generating dynamic mock test:', err);
-        // Fallback default questions
-        setQuestions([
-          {
-            id: 'demo-1',
-            text: 'What is the worst-case time complexity of searching an element in an unsorted Singly Linked List of length N?',
-            options: ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)'],
-            correctAnswer: 'O(N)',
-            topic: 'Linked Lists ADT',
-            source: 'Previous Exam Paper (PYQ)',
-            sourceBadge: 'Past Year Question'
-          },
-          {
-            id: 'demo-2',
-            text: 'Which transport layer protocol provides connection-oriented, reliable byte stream transfer?',
-            options: ['UDP', 'TCP', 'IP', 'ARP'],
-            correctAnswer: 'TCP',
-            topic: 'Transport Layer',
-            source: 'Previous Exam Paper (PYQ)',
-            sourceBadge: 'Past Year Question'
-          },
-          {
-            id: 'demo-3',
-            text: 'In a Binary Search Tree (BST), what is the worst-case space complexity of recursive In-Order traversal?',
-            options: ['O(1)', 'O(H) where H is tree height', 'O(N^2)', 'O(2^N)'],
-            correctAnswer: 'O(H) where H is tree height',
-            topic: 'Binary Search Tree',
-            source: 'Acadex AI Conceptual Generator',
-            sourceBadge: 'AI Generated'
-          }
-        ]);
+        setQuestions([]);
       } finally {
         setLoading(false);
       }
@@ -189,6 +160,30 @@ export const MockTestRunPage = () => {
 
   if (loading) {
     return <LoadingState message="Synthesizing 50% PYQ + 50% AI Exam Questions..." />;
+  }
+
+  if (!questions || questions.length === 0) {
+    return (
+      <div className="max-w-2xl mx-auto py-12 text-center space-y-4">
+        <div className="glass-panel p-8 rounded-3xl space-y-4 border border-slate-200 dark:border-slate-800">
+          <div className="p-3 rounded-full bg-amber-500/10 text-amber-500 w-fit mx-auto">
+            <GraduationCap className="w-8 h-8" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">No Mock Exam Questions Available</h2>
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            There are no approved exam questions or previous year questions available for this course yet. Questions can be added and approved via the Admin Portal.
+          </p>
+          <div className="pt-2">
+            <Link
+              to="/mock-tests"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition-colors"
+            >
+              Back to Mock Tests
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const currentQ = questions[currentIndex] || questions[0];

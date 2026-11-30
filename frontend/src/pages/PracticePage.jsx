@@ -15,7 +15,7 @@ import {
 
 export const PracticePage = () => {
   const [searchParams] = useSearchParams();
-  const courseParam = searchParams.get('course') || 'CSE-301';
+  const courseParam = searchParams.get('course') || '';
   const topicParam = searchParams.get('topic') || '';
 
   const [questionType, setQuestionType] = useState('mcq'); // 'mcq' | 'short' | 'long'
@@ -32,7 +32,10 @@ export const PracticePage = () => {
   const fetchQuestions = async () => {
     setLoading(true);
     try {
-      const res = await apiRequest(`/questions?courseCode=${courseParam}&type=${questionType}`);
+      const endpoint = courseParam
+        ? `/questions?courseCode=${courseParam}&type=${questionType}`
+        : `/questions?type=${questionType}`;
+      const res = await apiRequest(endpoint);
       setQuestions(res.questions || []);
       setCurrentIndex(0);
       setSelectedOption('');

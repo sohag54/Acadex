@@ -60,26 +60,48 @@ export const StudentDashboard = () => {
     return <LoadingState message="Loading your semester workspace..." />;
   }
 
-  const isDemoUser = !userProfile || userProfile.studentId === '2023-1-60-089' || userProfile.email === 'student@acadex.edu';
+  const upcomingExams = [];
+  courses.forEach((c) => {
+    if (c.midExamDate) {
+      const midDate = new Date(c.midExamDate);
+      const diffTime = midDate.getTime() - new Date().setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      upcomingExams.push({
+        courseCode: c.code,
+        courseName: c.name,
+        type: 'Midterm Exam',
+        date: new Date(c.midExamDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+        daysLeft: diffDays,
+        statusText: diffDays < 0 ? 'Completed' : diffDays === 0 ? 'Today!' : `${diffDays} days left`,
+        color: diffDays <= 7 && diffDays >= 0 ? 'border-rose-500' : diffDays <= 14 && diffDays >= 0 ? 'border-amber-500' : 'border-indigo-500',
+        badgeBg: diffDays <= 7 && diffDays >= 0 ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : diffDays <= 14 && diffDays >= 0 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+      });
+    }
 
-  const upcomingExams = courses.length > 0 ? courses.slice(0, 3).map((c, i) => ({
-    courseCode: c.code,
-    courseName: c.name,
-    type: 'Mid Exam',
-    date: `Week ${i + 6}, Semester ${userProfile?.semester || 5}`,
-    daysLeft: (i + 1) * 7,
-    color: i === 0 ? 'border-indigo-500' : i === 1 ? 'border-cyan-500' : 'border-amber-500'
-  })) : (isDemoUser ? [
-    { courseCode: 'CSE-301', courseName: 'Data Structures', type: 'Mid Exam', date: 'Oct 15, 2026', daysLeft: 5, color: 'border-indigo-500' },
-    { courseCode: 'CSE-303', courseName: 'Computer Networks', type: 'Mid Exam', date: 'Oct 22, 2026', daysLeft: 12, color: 'border-cyan-500' },
-    { courseCode: 'CSE-304', courseName: 'Operating Systems', type: 'Mid Exam', date: 'Oct 25, 2026', daysLeft: 15, color: 'border-amber-500' },
-  ] : []);
+    if (c.finalExamDate) {
+      const finalDate = new Date(c.finalExamDate);
+      const diffTime = finalDate.getTime() - new Date().setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      upcomingExams.push({
+        courseCode: c.code,
+        courseName: c.name,
+        type: 'Final Exam',
+        date: new Date(c.finalExamDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+        daysLeft: diffDays,
+        statusText: diffDays < 0 ? 'Completed' : diffDays === 0 ? 'Today!' : `${diffDays} days left`,
+        color: diffDays <= 7 && diffDays >= 0 ? 'border-rose-500' : diffDays <= 14 && diffDays >= 0 ? 'border-amber-500' : 'border-cyan-500',
+        badgeBg: diffDays <= 7 && diffDays >= 0 ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : diffDays <= 14 && diffDays >= 0 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300'
+      });
+    }
+  });
 
-  const recentActivities = isDemoUser ? [
-    { text: 'Completed topic "Stack ADT & Expression Evaluation" in CSE-301', time: '2 hours ago', icon: CheckCircle2, color: 'text-emerald-500' },
-    { text: 'Evaluated Short Answer on "TCP 3-Way Handshake" with Acadex AI (Score: 9/10)', time: '5 hours ago', icon: BrainCircuit, color: 'text-indigo-500' },
-    { text: 'Uploaded PDF "Lecture 4 - AVL Trees.pdf" to PDF Tutor', time: 'Yesterday', icon: FileText, color: 'text-cyan-500' },
-  ] : [];
+  upcomingExams.sort((a, b) => {
+    if (a.daysLeft >= 0 && b.daysLeft < 0) return -1;
+    if (a.daysLeft < 0 && b.daysLeft >= 0) return 1;
+    return a.daysLeft - b.daysLeft;
+  });
+
+  const recentActivities = [];
 
   const summary = analytics?.summary || {};
   const overallCompletion = summary.overallCompletion ?? 0;
@@ -285,17 +307,22 @@ export const StudentDashboard = () => {
             </div>
 
             {upcomingExams.length === 0 ? (
-              <p className="text-xs text-slate-400 py-3 text-center">No upcoming exams scheduled yet.</p>
+              <div className="py-4 text-center space-y-1">
+                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">No exam dates scheduled yet</p>
+                <p className="text-[11px] text-slate-400">
+                  Exam dates set by faculty or department admin will automatically appear here with live countdowns.
+                </p>
+              </div>
             ) : (
               <div className="space-y-2.5">
-                {upcomingExams.map(ex => (
-                  <div key={ex.courseCode} className={`p-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 border-l-4 ${ex.color} flex items-center justify-between text-xs`}>
+                {upcomingExams.map((ex, idx) => (
+                  <div key={`${ex.courseCode}-${ex.type}-${idx}`} className={`p-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 border-l-4 ${ex.color} flex items-center justify-between text-xs`}>
                     <div>
-                      <span className="font-bold text-slate-900 dark:text-white block">{ex.courseCode} {ex.type}</span>
+                      <span className="font-bold text-slate-900 dark:text-white block">{ex.courseCode} — {ex.type}</span>
                       <span className="text-[11px] text-slate-500">{ex.date}</span>
                     </div>
-                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                      {ex.daysLeft} days
+                    <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg ${ex.badgeBg}`}>
+                      {ex.statusText}
                     </span>
                   </div>
                 ))}

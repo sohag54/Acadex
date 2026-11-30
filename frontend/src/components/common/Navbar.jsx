@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { apiRequest } from '../../services/api';
 import {
   GraduationCap,
   Sun,
@@ -14,7 +15,8 @@ import {
   Menu,
   X,
   Search,
-  BookOpen
+  BookOpen,
+  Check
 } from 'lucide-react';
 
 export const Navbar = ({ onToggleMobileSidebar }) => {
@@ -23,12 +25,65 @@ export const Navbar = ({ onToggleMobileSidebar }) => {
   const navigate = useNavigate();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState([]);
 
-  const notifications = [
-    { id: 1, title: 'Exam Countdown', text: 'Computer Networks Mid Exam is in 5 days.', time: '10m ago', unread: true },
-    { id: 2, title: 'Weak Topic Alert', text: 'Accuracy in Binary Search Tree is 42%. Review recommended.', time: '1h ago', unread: true },
-    { id: 3, title: 'Study Plan Ready', text: 'Your AI Daily Schedule for tomorrow has been updated.', time: '3h ago', unread: false }
-  ];
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      if (!userProfile) {
+        setNotifications([]);
+        return;
+      }
+
+      try {
+        const semester = userProfile.semester || 5;
+        const department = userProfile.department || 'CSE';
+        const res = await apiRequest(`/courses?semester=${semester}&department=${department}`);
+        const courses = res.courses || [];
+        
+        const realNotifications = [];
+        courses.forEach((c) => {
+          if (c.midExamDate) {
+            const diffTime = new Date(c.midExamDate).getTime() - new Date().setHours(0, 0, 0, 0);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays >= 0 && diffDays <= 14) {
+              realNotifications.push({
+                id: `mid-${c.code}`,
+                title: `${c.code} Mid Exam Alert`,
+                text: `${c.name} midterm exam is in ${diffDays === 0 ? 'Today!' : diffDays + ' days'}.`,
+                time: diffDays === 0 ? 'Today' : `${diffDays}d left`,
+                unread: true
+              });
+            }
+          }
+          if (c.finalExamDate) {
+            const diffTime = new Date(c.finalExamDate).getTime() - new Date().setHours(0, 0, 0, 0);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays >= 0 && diffDays <= 14) {
+              realNotifications.push({
+                id: `final-${c.code}`,
+                title: `${c.code} Final Exam Alert`,
+                text: `${c.name} final exam is in ${diffDays === 0 ? 'Today!' : diffDays + ' days'}.`,
+                time: diffDays === 0 ? 'Today' : `${diffDays}d left`,
+                unread: true
+              });
+            }
+          }
+        });
+
+        setNotifications(realNotifications);
+      } catch (err) {
+        setNotifications([]);
+      }
+    };
+
+    fetchNotifications();
+  }, [userProfile?.semester, userProfile?.department]);
+
+  const unreadCount = notifications.filter(n => n.unread).length;
+
+  const markAllRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
+  };
 
   return (
     <header className="sticky top-0 z-30 w-full glass-panel border-b border-slate-200 dark:border-slate-800 transition-colors">
@@ -92,7 +147,9 @@ export const Navbar = ({ onToggleMobileSidebar }) => {
               title="Notifications"
             >
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+              {unreadCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              )}
             </button>
 
             {/* Notifications Popover */}
@@ -100,21 +157,53 @@ export const Navbar = ({ onToggleMobileSidebar }) => {
               <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-4 z-50 animate-in fade-in slide-in-from-top-2">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 mb-3">
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">Notifications</h4>
-                  <span className="text-xs bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 px-2 py-0.5 rounded-full font-semibold">
-                    2 new
-                  </span>
+                  {unreadCount > 0 ? (
+                    <span className="text-xs bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 px-2 py-0.5 rounded-full font-bold">
+                      {unreadCount} new
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-slate-400 font-medium">All caught up</span>
+                  )}
                 </div>
-                <div className="space-y-3 max-h-64 overflow-y-auto">
-                  {notifications.map(n => (
-                    <div key={n.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
-                      <div className="flex items-center justify-between font-semibold text-slate-900 dark:text-white mb-1">
-                        <span>{n.title}</span>
-                        <span className="text-[10px] text-slate-400 font-normal">{n.time}</span>
+
+                {notifications.length === 0 ? (
+                  <div className="py-6 px-3 text-center space-y-2">
+                    <Bell className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+                    <p className="text-xs font-bold text-slate-700 dark:text-slate-200">No New Notifications</p>
+                    <p className="text-[11px] text-slate-400 leading-relaxed">
+                      You have no pending alerts. Exam dates and course notifications will appear here once scheduled.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3 max-h-64 overflow-y-auto">
+                    {notifications.map(n => (
+                      <div
+                        key={n.id}
+                        className={`p-2.5 rounded-xl border text-xs transition-colors ${
+                          n.unread
+                            ? 'bg-indigo-50/70 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-900/60'
+                            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-100 dark:border-slate-800'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between font-semibold text-slate-900 dark:text-white mb-1">
+                          <span className="font-bold">{n.title}</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-mono">
+                            {n.time}
+                          </span>
+                        </div>
+                        <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">{n.text}</p>
                       </div>
-                      <p className="text-slate-600 dark:text-slate-300">{n.text}</p>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                    {unreadCount > 0 && (
+                      <button
+                        onClick={markAllRead}
+                        className="w-full mt-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-1.5"
+                      >
+                        <Check className="w-3.5 h-3.5" /> Mark all as read
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -127,14 +216,14 @@ export const Navbar = ({ onToggleMobileSidebar }) => {
                 className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white text-xs">
-                  {userProfile.fullName ? userProfile.fullName.charAt(0).toUpperCase() : 'S'}
+                  {userProfile.fullName ? userProfile.fullName.charAt(0).toUpperCase() : (userProfile.email ? userProfile.email.charAt(0).toUpperCase() : 'U')}
                 </div>
                 <div className="hidden sm:flex flex-col text-left">
                   <span className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
-                    {userProfile.fullName}
+                    {userProfile.fullName || userProfile.email?.split('@')[0] || 'Student'}
                   </span>
                   <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium">
-                    {userProfile.department || 'CSE'} • Sem {userProfile.semester || 5}
+                    {userProfile.department ? `${userProfile.department}` : 'Student'}{userProfile.semester ? ` • Sem ${userProfile.semester}` : ''}
                   </span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
@@ -144,12 +233,14 @@ export const Navbar = ({ onToggleMobileSidebar }) => {
               {showProfileMenu && (
                 <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-2 z-50">
                   <div className="p-2 border-b border-slate-100 dark:border-slate-800">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white">{userProfile.fullName}</p>
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">{userProfile.fullName || 'Student'}</p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{userProfile.email}</p>
                     <div className="mt-1 flex items-center gap-1.5">
-                      <span className="inline-block text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded font-mono text-slate-600 dark:text-slate-300">
-                        ID: {userProfile.studentId || '2023-1-60-089'}
-                      </span>
+                      {userProfile.studentId && (
+                        <span className="inline-block text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded font-mono text-slate-600 dark:text-slate-300">
+                          ID: {userProfile.studentId}
+                        </span>
+                      )}
                       {isAdmin && (
                         <span className="inline-block text-[10px] bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 px-1.5 py-0.5 rounded font-bold">
                           Admin

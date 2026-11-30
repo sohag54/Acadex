@@ -15,8 +15,12 @@ export const AdminLayout = () => {
     );
   }
 
-  // Admin security check! Non-admin users are blocked.
-  if (!userProfile || userProfile.role !== 'admin') {
+  // Admin security check! Unauthenticated users go to /login, non-admins go to /dashboard.
+  if (!userProfile) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (userProfile.role !== 'admin') {
     return <Navigate to="/dashboard" replace />;
   }
 

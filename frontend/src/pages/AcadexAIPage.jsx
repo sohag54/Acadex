@@ -7,7 +7,7 @@ export const AcadexAIPage = () => {
     {
       id: 'init-1',
       sender: 'assistant',
-      text: "Hello! I am **Acadex AI**, your personal academic study assistant. How can I help you master your semester today?\n\nYou can ask me to explain difficult engineering concepts, analyze your weak topics, or create targeted study schedules!"
+      text: "Hello! I am **Acadex AI**, your personal academic study assistant. How can I help you master your semester today?\n\nYou can ask me questions in **English**, **বাংলা (Bangla)**, or **Banglish**! I can explain complex engineering concepts, review weak topics, or create targeted study schedules."
     }
   ]);
 
@@ -17,8 +17,8 @@ export const AcadexAIPage = () => {
 
   const suggestedPrompts = [
     'Explain recursion simply',
-    'Give me 5 practice questions on Data Structures',
-    'Create a study plan for my exam',
+    'রিকার্সন কি সহজ ভাষায় বুঝিয়ে দাও',
+    'Kivabe exam e valo korbo tips dao',
     'What are my weak topics?'
   ];
 
@@ -154,7 +154,7 @@ export const AcadexAIPage = () => {
               type="text"
               value={inputPrompt}
               onChange={(e) => setInputPrompt(e.target.value)}
-              placeholder="Ask Acadex AI to explain a concept or generate practice..."
+              placeholder="Ask anything in English, বাংলা, or Banglish... (e.g. রিকার্সন কি? বা kivabe dsa shikhbo)"
               className="flex-1 px-4 py-3 text-xs rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             />
             <button

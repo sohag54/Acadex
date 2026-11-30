@@ -38,18 +38,23 @@ export const AuthProvider = ({ children }) => {
       setUserProfile(user);
     } catch (err) {
       console.warn('Could not fetch MongoDB user profile:', err.message);
-      // Fallback demo profile
-      const email = userObj?.email || currentUser?.email || 'student@acadex.edu';
+      // Fallback profile using actual authenticated user credentials (never mock demo student)
+      const email = userObj?.email || currentUser?.email || '';
+      if (!email && !userObj && !currentUser) {
+        setUserProfile(null);
+        return;
+      }
       const isUserAdmin = ADMIN_EMAILS.includes(email.toLowerCase());
+      const displayName = userObj?.displayName || currentUser?.displayName || (email ? email.split('@')[0] : 'Student');
       setUserProfile({
-        _id: userObj?.uid || currentUser?.uid || (isUserAdmin ? 'user-admin-ashikur' : 'demo-user-student'),
-        firebaseUid: userObj?.uid || currentUser?.uid || (isUserAdmin ? 'user-admin-ashikur' : 'demo-user-student'),
-        fullName: userObj?.displayName || currentUser?.displayName || (isUserAdmin ? 'Muhammad Ashikur Rahman (Admin)' : 'Siam Chowdhury'),
+        _id: userObj?.uid || currentUser?.uid || '',
+        firebaseUid: userObj?.uid || currentUser?.uid || '',
+        fullName: displayName,
         email: email,
-        studentId: isUserAdmin ? 'ADM-002' : '2023-1-60-089',
+        studentId: '',
         department: 'CSE',
-        batch: isUserAdmin ? 'Faculty' : '54th',
-        semester: isUserAdmin ? 8 : 5,
+        batch: '',
+        semester: 1,
         role: isUserAdmin ? 'admin' : 'student'
       });
     }
@@ -69,31 +74,12 @@ export const AuthProvider = ({ children }) => {
             console.warn('Token error:', e);
           }
         } else {
-          // Check if demo token exists in localStorage
           const localToken = localStorage.getItem('acadex_token');
           if (localToken && localToken.startsWith('demo-token-')) {
-            const isDemoAdmin = localToken.includes('admin');
-            const mockUser = {
-              uid: isDemoAdmin ? 'demo-user-admin' : 'demo-user-student',
-              email: isDemoAdmin ? 'admin@acadex.edu' : 'student@acadex.edu',
-              displayName: isDemoAdmin ? 'Dr. Sarah Connor (Admin)' : 'Siam Chowdhury'
-            };
-            setCurrentUser(mockUser);
-            setUserProfile({
-              _id: mockUser.uid,
-              firebaseUid: mockUser.uid,
-              fullName: mockUser.displayName,
-              email: mockUser.email,
-              studentId: isDemoAdmin ? 'ADM-001' : '2023-1-60-089',
-              department: 'CSE',
-              batch: isDemoAdmin ? 'Faculty' : '54th',
-              semester: isDemoAdmin ? 8 : 5,
-              role: isDemoAdmin ? 'admin' : 'student'
-            });
-          } else {
-            setCurrentUser(null);
-            setUserProfile(null);
+            localStorage.removeItem('acadex_token');
           }
+          setCurrentUser(null);
+          setUserProfile(null);
         }
         setLoading(false);
       });
@@ -190,19 +176,19 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem('acadex_token', token);
     const mockUser = {
       uid: 'demo-user-student',
-      email: 'student@acadex.edu',
-      displayName: 'Siam Chowdhury'
+      email: 'student@university.edu',
+      displayName: 'Student'
     };
     setCurrentUser(mockUser);
     setUserProfile({
       _id: 'demo-user-student',
       firebaseUid: 'demo-user-student',
-      fullName: 'Siam Chowdhury',
-      email: 'student@acadex.edu',
-      studentId: '2023-1-60-089',
+      fullName: 'Student',
+      email: 'student@university.edu',
+      studentId: 'STU-001',
       department: 'CSE',
-      batch: '54th',
-      semester: 5,
+      batch: 'Regular',
+      semester: 1,
       role: 'student'
     });
     setLoading(false);
@@ -247,9 +233,18 @@ export const AuthProvider = ({ children }) => {
     return sendPasswordResetEmail(auth, email);
   };
 
+  const updateUserProfile = (updatedData) => {
+    setUserProfile(prev => ({
+      ...prev,
+      ...updatedData
+    }));
+  };
+
   const value = {
     currentUser,
     userProfile,
+    setUserProfile,
+    updateUserProfile,
     loading,
     login,
     register,

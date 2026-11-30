@@ -52,28 +52,38 @@ export const LeaderboardPage = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium text-slate-700 dark:text-slate-300">
-              {leaderboard.map((st) => (
-                <tr key={st.rank} className={st.rank === 3 ? 'bg-indigo-50/50 dark:bg-indigo-950/30 font-bold' : ''}>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-1.5 font-bold">
-                      {st.rank === 1 && <Crown className="w-4 h-4 text-amber-400 fill-amber-400" />}
-                      {st.rank === 2 && <Medal className="w-4 h-4 text-slate-400" />}
-                      {st.rank === 3 && <Award className="w-4 h-4 text-amber-700" />}
-                      <span>#{st.rank}</span>
-                    </div>
+              {leaderboard.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                    <Trophy className="w-8 h-8 mx-auto text-slate-400 mb-2 opacity-40" />
+                    <p className="font-bold text-sm text-slate-700 dark:text-slate-200">No student rankings recorded yet.</p>
+                    <p className="text-xs text-slate-400 mt-1">Take a practice quiz or mock exam to appear on the leaderboard!</p>
                   </td>
-                  <td className="px-6 py-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">
-                      {st.name.charAt(0)}
-                    </div>
-                    {st.name}
-                  </td>
-                  <td className="px-6 py-4 font-mono">{st.studentId}</td>
-                  <td className="px-6 py-4 text-center font-bold text-emerald-600">{st.quizScore}%</td>
-                  <td className="px-6 py-4 text-center font-bold text-cyan-600">{st.mockScore}%</td>
-                  <td className="px-6 py-4 text-center font-bold text-indigo-600">{st.overallProgress}%</td>
                 </tr>
-              ))}
+              ) : (
+                leaderboard.map((st) => (
+                  <tr key={st.rank} className={st.rank === 1 ? 'bg-amber-50/40 dark:bg-amber-950/20 font-bold' : ''}>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-1.5 font-bold">
+                        {st.rank === 1 && <Crown className="w-4 h-4 text-amber-400 fill-amber-400" />}
+                        {st.rank === 2 && <Medal className="w-4 h-4 text-slate-400" />}
+                        {st.rank === 3 && <Award className="w-4 h-4 text-amber-700" />}
+                        <span>#{st.rank}</span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">
+                        {st.name ? st.name.charAt(0).toUpperCase() : 'S'}
+                      </div>
+                      {st.name}
+                    </td>
+                    <td className="px-6 py-4 font-mono">{st.studentId}</td>
+                    <td className="px-6 py-4 text-center font-bold text-emerald-600">{st.quizScore}%</td>
+                    <td className="px-6 py-4 text-center font-bold text-cyan-600">{st.mockScore}%</td>
+                    <td className="px-6 py-4 text-center font-bold text-indigo-600">{st.overallProgress}%</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

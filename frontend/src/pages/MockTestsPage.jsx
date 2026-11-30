@@ -6,7 +6,7 @@ import { GraduationCap, Clock, Award, ArrowRight, Sparkles, FileQuestion, BookOp
 export const MockTestsPage = () => {
   const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
-  const [selectedCourse, setSelectedCourse] = useState('CSE-301');
+  const [selectedCourse, setSelectedCourse] = useState('');
   const [selectedExamType, setSelectedExamType] = useState('mid');
   const [questionCount, setQuestionCount] = useState(10);
   const [loading, setLoading] = useState(true);
@@ -19,6 +19,8 @@ export const MockTestsPage = () => {
         setCourses(list);
         if (list.length > 0) {
           setSelectedCourse(list[0].code);
+        } else {
+          setSelectedCourse('');
         }
       } catch (err) {
         console.error('Error loading courses for mock tests:', err);
@@ -35,7 +37,7 @@ export const MockTestsPage = () => {
 
   return (
     <div className="space-y-8 pb-12 max-w-5xl mx-auto">
-      
+
       {/* Page Title */}
       <div className="glass-panel p-6 rounded-3xl space-y-2">
         <h1 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
@@ -83,7 +85,7 @@ export const MockTestsPage = () => {
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500"
             >
               {courses.length === 0 ? (
-                <option value="CSE-301">CSE-301 — Data Structures</option>
+                <option value="" disabled>No courses added yet (Add via Admin)</option>
               ) : (
                 courses.map(c => (
                   <option key={c._id || c.code} value={c.code}>
@@ -100,22 +102,20 @@ export const MockTestsPage = () => {
               <button
                 type="button"
                 onClick={() => setSelectedExamType('mid')}
-                className={`py-2 px-3 rounded-xl font-extrabold text-xs transition-all ${
-                  selectedExamType === 'mid'
+                className={`py-2 px-3 rounded-xl font-extrabold text-xs transition-all ${selectedExamType === 'mid'
                     ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/40 ring-1 ring-white/20'
                     : 'bg-slate-800/80 text-slate-400 hover:text-white'
-                }`}
+                  }`}
               >
                 Mid Exam (45m)
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedExamType('final')}
-                className={`py-2 px-3 rounded-xl font-extrabold text-xs transition-all ${
-                  selectedExamType === 'final'
+                className={`py-2 px-3 rounded-xl font-extrabold text-xs transition-all ${selectedExamType === 'final'
                     ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/40 ring-1 ring-white/20'
                     : 'bg-slate-800/80 text-slate-400 hover:text-white'
-                }`}
+                  }`}
               >
                 Final Exam (60m)
               </button>
@@ -148,7 +148,8 @@ export const MockTestsPage = () => {
 
           <button
             onClick={handleStartDynamicTest}
-            className="px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 via-indigo-600 to-cyan-500 hover:opacity-95 text-white font-black text-xs shadow-xl shadow-indigo-600/40 flex items-center gap-2 transform hover:scale-[1.02] transition-all cursor-pointer"
+            disabled={!selectedCourse || courses.length === 0}
+            className="px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 via-indigo-600 to-cyan-500 hover:opacity-95 text-white font-black text-xs shadow-xl shadow-indigo-600/40 flex items-center gap-2 transform hover:scale-[1.02] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none"
           >
             Launch Dynamic 50-50 Mock Exam <ArrowRight className="w-4 h-4" />
           </button>
@@ -162,38 +163,46 @@ export const MockTestsPage = () => {
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {courses.map(c => (
-            <div key={c._id || c.code} className="glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3 hover:border-indigo-500/40 transition-all shadow-md">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-extrabold px-3 py-1 rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                  {c.code}
-                </span>
-                <span className="text-[11px] font-bold text-slate-400">
-                  Semester {c.semester || 5}
-                </span>
-              </div>
-
-              <div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">{c.name}</h4>
-                <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">{c.description || 'University Engineering Course syllabus test'}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <Link
-                  to={`/mock-tests/dynamic-${c.code}-mid?count=10`}
-                  className="py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs text-center transition-colors"
-                >
-                  Midterm Mock (45m)
-                </Link>
-                <Link
-                  to={`/mock-tests/dynamic-${c.code}-final?count=10`}
-                  className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-extrabold text-xs text-center transition-colors"
-                >
-                  Final Mock (60m)
-                </Link>
-              </div>
+          {courses.length === 0 ? (
+            <div className="col-span-full p-8 rounded-3xl bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+              <Layers className="w-8 h-8 text-slate-400 mx-auto opacity-50" />
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No course mock tests available yet</p>
+              <p className="text-xs text-slate-500">When courses are added from the Admin Portal, mock test simulations will automatically appear here.</p>
             </div>
-          ))}
+          ) : (
+            courses.map(c => (
+              <div key={c._id || c.code} className="glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3 hover:border-indigo-500/40 transition-all shadow-md">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono font-extrabold px-3 py-1 rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    {c.code}
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-400">
+                    Semester {c.semester || 5}
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">{c.name}</h4>
+                  <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">{c.description || 'University Engineering Course syllabus test'}</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <Link
+                    to={`/mock-tests/dynamic-${c.code}-mid?count=10`}
+                    className="py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs text-center transition-colors"
+                  >
+                    Midterm Mock (45m)
+                  </Link>
+                  <Link
+                    to={`/mock-tests/dynamic-${c.code}-final?count=10`}
+                    className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-extrabold text-xs text-center transition-colors"
+                  >
+                    Final Mock (60m)
+                  </Link>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../../services/api';
 import { LoadingState } from '../../components/common/LoadingState';
 import { Modal } from '../../components/common/Modal';
-import { Library, Plus, Pencil, Trash2, AlertCircle, BookOpen, User } from 'lucide-react';
+import { Library, Plus, Pencil, Trash2, AlertCircle, BookOpen, User, Calendar } from 'lucide-react';
 
 export const AdminCoursesPage = () => {
   const [courses, setCourses] = useState([]);
@@ -19,7 +19,9 @@ export const AdminCoursesPage = () => {
     department: 'CSE',
     semester: 5,
     instructor: '',
-    description: ''
+    description: '',
+    midExamDate: '',
+    finalExamDate: ''
   };
 
   const [formData, setFormData] = useState(initialForm);
@@ -49,7 +51,7 @@ export const AdminCoursesPage = () => {
       });
       setShowAddModal(false);
       setFormData(initialForm);
-      setFeedback({ type: 'success', text: `Course "${formData.code}" created successfully!` });
+      setFeedback({ type: 'success', text: `Course "${formData.code}" created successfully with exam dates!` });
       fetchCourses();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message || 'Error creating course.' });
@@ -65,7 +67,9 @@ export const AdminCoursesPage = () => {
       department: course.department || 'CSE',
       semester: course.semester || 5,
       instructor: course.instructor || '',
-      description: course.description || ''
+      description: course.description || '',
+      midExamDate: course.midExamDate ? new Date(course.midExamDate).toISOString().split('T')[0] : '',
+      finalExamDate: course.finalExamDate ? new Date(course.finalExamDate).toISOString().split('T')[0] : ''
     });
     setShowEditModal(true);
   };
@@ -179,6 +183,7 @@ export const AdminCoursesPage = () => {
                   <th className="px-6 py-4">Department</th>
                   <th className="px-6 py-4">Semester</th>
                   <th className="px-6 py-4">Instructor (Teacher)</th>
+                  <th className="px-6 py-4">Exam Schedule</th>
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -193,6 +198,22 @@ export const AdminCoursesPage = () => {
                     <td className="px-6 py-4 flex items-center gap-2">
                       <User className="w-3.5 h-3.5 text-slate-400" />
                       <span>{c.instructor || 'Unassigned'}</span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="space-y-1 text-[11px]">
+                        <div>
+                          <span className="font-semibold text-cyan-600 dark:text-cyan-400">Mid: </span>
+                          <span className="text-slate-600 dark:text-slate-300">
+                            {c.midExamDate ? new Date(c.midExamDate).toLocaleDateString() : 'Not Set'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="font-semibold text-indigo-600 dark:text-indigo-400">Final: </span>
+                          <span className="text-slate-600 dark:text-slate-300">
+                            {c.finalExamDate ? new Date(c.finalExamDate).toLocaleDateString() : 'Not Set'}
+                          </span>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="inline-flex items-center gap-2">
@@ -307,6 +328,34 @@ export const AdminCoursesPage = () => {
               />
             </div>
 
+            {/* Exam Schedule Config */}
+            <div className="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 space-y-3">
+              <div className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 text-xs">
+                <Calendar className="w-4 h-4 text-indigo-500" />
+                <span>Semester Exam Schedule (Powers Student Countdowns)</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1 text-[11px]">Midterm Exam Date</label>
+                  <input
+                    type="date"
+                    value={formData.midExamDate}
+                    onChange={(e) => setFormData({ ...formData, midExamDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1 text-[11px]">Final Exam Date</label>
+                  <input
+                    type="date"
+                    value={formData.finalExamDate}
+                    onChange={(e) => setFormData({ ...formData, finalExamDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
             <button
               type="submit"
               className="w-full py-3 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 shadow-md transition-transform active:scale-95"
@@ -399,6 +448,34 @@ export const AdminCoursesPage = () => {
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
               />
+            </div>
+
+            {/* Exam Schedule Config */}
+            <div className="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 space-y-3">
+              <div className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 text-xs">
+                <Calendar className="w-4 h-4 text-indigo-500" />
+                <span>Semester Exam Schedule (Powers Student Countdowns)</span>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1 text-[11px]">Midterm Exam Date</label>
+                  <input
+                    type="date"
+                    value={formData.midExamDate}
+                    onChange={(e) => setFormData({ ...formData, midExamDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1 text-[11px]">Final Exam Date</label>
+                  <input
+                    type="date"
+                    value={formData.finalExamDate}
+                    onChange={(e) => setFormData({ ...formData, finalExamDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="flex items-center gap-3">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -17,7 +17,10 @@ import {
   Sparkles,
   Users,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  Trophy,
+  Target,
+  Clock
 } from 'lucide-react';
 
 export const RegisterPage = () => {
@@ -42,28 +45,24 @@ export const RegisterPage = () => {
 
   const departments = ['CSE', 'EEE', 'CCE', 'ETE', 'BBA', 'QSIS'];
 
-  const perks = [
-    {
-      icon: BookOpen,
-      title: 'Personalized Syllabus Tracker',
-      desc: 'Mid & Final exam topics structured for your department and semester.'
-    },
-    {
-      icon: Brain,
-      title: 'AI Exam Preparation Copilot',
-      desc: 'Instant topic summaries, concept breakdowns and AI mock tests.'
-    },
-    {
-      icon: FileText,
-      title: 'Previous Year Question (PYQ) Bank',
-      desc: 'Topic-wise past exam questions with model answers and difficulty tags.'
-    },
-    {
-      icon: BarChart3,
-      title: 'Performance & GPA Analytics',
-      desc: 'Visual progress trackers and targeted study reminders.'
-    }
+  const [activeFeature, setActiveFeature] = useState(0);
+
+  const features = [
+    { icon: BookOpen, title: 'Course & Syllabus Tracking', desc: 'Manage all your semester courses and track syllabus completion in one place.' },
+    { icon: Brain, title: 'AI Study Assistant', desc: 'Get instant explanations, smart notes, and AI-generated flashcards.' },
+    { icon: FileText, title: 'PYQ Question Bank', desc: 'Practice previous year questions organized by topic and difficulty.' },
+    { icon: BarChart3, title: 'Performance Analytics', desc: 'Detailed dashboards showing grades, progress, and study insights.' },
+    { icon: Trophy, title: 'Smart Study Plans', desc: 'AI creates personalized schedules based on exams and weak areas.' },
+    { icon: Target, title: 'Mock Tests & Quizzes', desc: 'Timed practice tests with instant scoring and detailed solutions.' },
   ];
+
+  // Auto-rotate active feature
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveFeature((prev) => (prev + 1) % features.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -91,7 +90,7 @@ export const RegisterPage = () => {
     } catch (err) {
       const code = err.code || err.message || '';
       if (code.includes('api-key-not-valid') || code.includes('invalid-api-key')) {
-        setErrorMessage('Firebase API Key is missing or invalid in frontend/.env. To test without Firebase setup, go to the Login page and click "⚡ Quick Demo Sign-In"!');
+        setErrorMessage('Firebase API Key is missing or invalid in frontend/.env. Please configure your Firebase credentials.');
       } else {
         setErrorMessage(err.message || 'Registration failed.');
       }
@@ -135,49 +134,78 @@ export const RegisterPage = () => {
 
           {/* Headline */}
           <div className="mb-8">
-            <h2 className="text-3xl xl:text-4xl leading-tight font-extrabold text-slate-900 dark:text-white">
+            <h2 className="text-[2.5rem] xl:text-[2.75rem] leading-[1.15] font-extrabold text-slate-900 dark:text-white">
               Start your journey to
               <br />
               <span className="bg-gradient-to-r from-indigo-600 via-violet-500 to-cyan-500 bg-clip-text text-transparent">
                 academic excellence.
               </span>
             </h2>
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="mt-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Create your student profile to access your semester courses, syllabus progress, AI exam tools and question banks.
             </p>
           </div>
 
-          {/* Perks */}
+          {/* Feature Cards with Auto-Rotate Highlight Transition */}
           <div className="space-y-3">
-            {perks.map((p, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80 shadow-sm"
-              >
-                <div className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white shadow-sm mt-0.5">
-                  <p.icon className="h-4 w-4" />
+            {features.map((f, i) => {
+              const isActive = i === activeFeature;
+              return (
+                <div
+                  key={i}
+                  onClick={() => setActiveFeature(i)}
+                  className={`flex items-center gap-4 p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all duration-500 border ${
+                    isActive
+                      ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800 shadow-md shadow-indigo-500/5'
+                      : 'bg-transparent border-transparent hover:bg-slate-50 dark:hover:bg-slate-900/50'
+                  }`}
+                >
+                  <div
+                    className={`flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-500 ${
+                      isActive
+                        ? 'bg-gradient-to-br from-indigo-600 to-cyan-500 text-white shadow-md'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    <f.icon className="h-5 w-5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3
+                      className={`text-sm font-bold transition-colors duration-300 ${
+                        isActive ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      {f.title}
+                    </h3>
+                    <p
+                      className={`text-xs leading-relaxed mt-0.5 transition-all duration-500 overflow-hidden ${
+                        isActive ? 'max-h-12 opacity-100 text-slate-600 dark:text-slate-400' : 'max-h-0 opacity-0'
+                      }`}
+                    >
+                      {f.desc}
+                    </p>
+                  </div>
+                  {isActive && (
+                    <div className="flex-shrink-0 w-1.5 h-8 rounded-full bg-gradient-to-b from-indigo-500 to-cyan-500" />
+                  )}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-white">{p.title}</h3>
-                  <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 mt-0.5">{p.desc}</p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Trust badges */}
           <div className="flex items-center gap-6 mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">100% Free</span>
+              <Users className="h-4 w-4 text-indigo-500" />
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">AI-Powered</span>
             </div>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-indigo-500" />
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Verified Syllabus</span>
+              <Clock className="h-4 w-4 text-cyan-500" />
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">24/7 Access</span>
             </div>
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-amber-500" />
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">AI Powered</span>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Smart Learning</span>
             </div>
           </div>
         </div>
@@ -224,7 +252,7 @@ export const RegisterPage = () => {
                     required
                     value={formData.fullName}
                     onChange={handleChange}
-                    placeholder="Siam Chowdhury"
+                    placeholder="Your Full Name"
                     className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all placeholder:text-slate-400"
                   />
                 </div>
@@ -261,7 +289,7 @@ export const RegisterPage = () => {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="student@acadex.edu"
+                  placeholder="student@university.edu"
                   className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all placeholder:text-slate-400"
                 />
               </div>
