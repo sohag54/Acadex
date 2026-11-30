@@ -1,194 +1,108 @@
 # Acadex — Smart Academic Tracking & Exam Preparation System
 
-<div align="center">
+> **Tagline**: "Master Your Semester. Prepare Smarter."
+> **Supporting Line**: "Track your syllabus, practice smarter, and prepare for every exam with AI-powered academic tools."
 
-**"Master Your Semester. Prepare Smarter."**
-
-*A modern frontend application designed to help CSE students track academic progress and prepare for examinations.*
-
-</div>
+**Acadex** is a modern EdTech SaaS platform designed for Computer Science & Engineering (CSE) and other engineering students. It combines academic syllabus tracking, independent Mid & Final exam progress metrics, topic-wise practice sets, Previous Year Questions (PYQs), mock tests, AI question generation, AI answer evaluation, AI weak-topic analysis, personalized study schedules, and a Retrieval-Augmented Generation (RAG) PDF Tutor.
 
 ---
 
-##  Overview
+## Key Features
 
-**Acadex** is a modern academic tracking and exam preparation web application built with React. It provides students with an organized platform to manage their semester syllabus, practice questions, monitor academic progress, and access AI-powered study tools.
-
-The frontend focuses on providing a responsive, interactive, and user-friendly experience with separate student and admin interfaces.
-
----
-
-##  Key Features
-
-### 1.  Smart Syllabus Tracking
-- Track Midterm and Final exam preparation separately.
-- Topic-wise syllabus completion checklists.
-- Visual progress indicators.
-- Organized modules and learning objectives.
-
-### 2. AI-Powered Study Interface
-- AI Question Generator interface.
-- AI Study Assistant interface.
-- AI Answer Evaluation interface.
-- Weak Topic Analysis dashboard.
-- Personalized Study Schedule interface.
-
-### 3. PDF Tutor
-- PDF upload interface.
-- Document-based question and answer interface.
-- Page citation display.
-
-### 4.  PYQs & Learning Resources
-- Searchable Previous Year Questions.
-- Topic-wise question filtering.
-- Learning resources and video lecture sections.
-- Step-by-step solution display.
-
-### 5.  Mock Test & Practice
-- Interactive mock examination interface.
-- Timed exam interface.
-- Question navigation palette.
-- Answered and unanswered question indicators.
-- Performance analytics and accuracy charts.
-
-### 6.  Faculty & Admin Interface
-- Admin dashboard UI.
-- Course management interface.
-- Syllabus and module management.
-- Question pool management.
-- Resource management interface.
-- AI-generated question review interface.
-
-### 7. Theme Customization
-- Light Mode.
-- Dark Mode.
-- Responsive and accessible UI components.
-- Modern glassmorphism design.
+1. **Smart Academic Syllabus Tracking**:
+   - Independent Mid-semester (72%) and Final-semester (45%) progress indicators.
+   - Module accordions with topic completion checkboxes and learning objectives.
+2. **AI-Powered Exam Preparation**:
+   - **AI Question Generator**: Custom MCQs, short questions, and long essay prompts with model answers and explanations.
+   - **Acadex AI Study Assistant**: Interactive academic chat for concept breakdowns, step-by-step guidance, and study strategies.
+   - **AI Answer Evaluation**: Grades student written answers (e.g. 8/10) with detailed feedback on strengths, missing points, and model answers.
+   - **Weak Topic Analysis**: Visual dashboard classifying Strong, Average, and Weak topics based on quiz accuracy and attempt frequency.
+   - **AI Study Schedule**: Personalized daily task planner based on exam target dates and available daily hours.
+3. **PDF Tutor (RAG Engine)**:
+   - Drag-and-drop PDF upload for syllabus files and lecture slides.
+   - Text extraction, chunking, and grounded Q&A with page citations (e.g., `[Page 2, Chunk 3]`).
+4. **Previous Year Questions (PYQs) & Learning Resources**:
+   - Filterable PYQ database with step-by-step model solutions.
+   - Curated video lectures, articles, and documentation links per topic.
+5. **Mock Test Engine**:
+   - Timed exam simulation with question palette (Answered, Unanswered, Marked for Review) and score analytics summary.
+6. **Faculty & Admin Management Portal**:
+   - Protected `/admin/*` workspace with CRUD operations for courses, syllabi, questions, PYQs, resources, mock tests, and AI content review workflows (`Draft` -> `Approved` / `Rejected`).
 
 ---
 
-##  Technology Stack
+## Technology Stack
 
-| Category | Technology |
-|---|---|
-| Frontend Framework | React 19 |
-| Build Tool | Vite 6 |
-| Styling | Tailwind CSS v4 |
-| Routing | React Router v7 |
-| Icons | Lucide React |
-| Charts | Recharts |
-| Authentication Integration | Firebase Authentication |
-| Utilities | date-fns, clsx, tailwind-merge |
+- **Frontend**: React.js, Vite, React Router, Tailwind CSS, Lucide Icons, Recharts, date-fns, Firebase SDK.
+- **Backend**: Node.js, Express.js, REST API, Firebase Admin SDK, Mongoose (MongoDB ODM), Multer, pdf-parse.
+- **Authentication**: Firebase Authentication (Email/Password & Google Sign-In) with Express token verification middleware.
+- **Database**: MongoDB & MongoDB Atlas.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
+- Node.js v18+
+- NPM / NPX
+- MongoDB (local or MongoDB Atlas connection string)
 
-- Node.js (v18.0.0 or higher)
-- npm or yarn
-- Git
+### 1. Environment Setup
 
-### 1. Clone the Repository
+Copy `.env.example` files to `.env` in both `/backend` and `/frontend`:
 
-```bash
-git clone https://github.com/sohag54/Acadex.git
-cd Acadex
-```
-
-### 2. Install Dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure Environment Variables
-
-Create a `.env` file based on `.env.example`.
-
-Add the required Firebase configuration:
-
+**Backend (`/backend/.env`)**:
 ```env
-VITE_FIREBASE_API_KEY="your-api-key"
-VITE_FIREBASE_AUTH_DOMAIN="your-app.firebaseapp.com"
-VITE_FIREBASE_PROJECT_ID="your-project-id"
-VITE_FIREBASE_STORAGE_BUCKET="your-app.firebasestorage.app"
-VITE_FIREBASE_MESSAGING_SENDER_ID="your-sender-id"
-VITE_FIREBASE_APP_ID="your-app-id"
+PORT=5000
+NODE_ENV=development
+MONGO_URI=mongodb://127.0.0.1:27017/acadex_db
+FIREBASE_PROJECT_ID=acadex-app
+FIREBASE_CLIENT_EMAIL=firebase-adminsdk@acadex-app.iam.gserviceaccount.com
+FIREBASE_PRIVATE_KEY=""
+AI_API_KEY=""
+FRONTEND_URL=http://localhost:3000
 ```
 
-### 4. Run Development Server
+**Frontend (`/frontend/.env`)**:
+```env
+VITE_FIREBASE_API_KEY=""
+VITE_FIREBASE_AUTH_DOMAIN="acadex-app.firebaseapp.com"
+VITE_FIREBASE_PROJECT_ID="acadex-app"
+VITE_FIREBASE_STORAGE_BUCKET="acadex-app.appspot.com"
+VITE_FIREBASE_MESSAGING_SENDER_ID="1234567890"
+VITE_FIREBASE_APP_ID="1:1234567890:web:abcdef"
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+### 2. Backend Server
 
 ```bash
+cd backend
+npm install
 npm run dev
 ```
 
-Open the local development URL displayed in your terminal.
+The backend server runs on `http://localhost:5000`. Seed data is loaded into the system on start.
 
-### 5. Build for Production
+### 3. Frontend Client
 
 ```bash
-npm run build
+cd frontend
+npm install
+npm run dev
 ```
 
----
-
-##  Project Structure
-
-```text
-acadex-frontend/
-├── public/
-│
-├── src/
-│   ├── components/
-│   │   └── common/
-│   │
-│   ├── config/
-│   │
-│   ├── context/
-│   │
-│   ├── layouts/
-│   │
-│   ├── pages/
-│   │   └── admin/
-│   │
-│   ├── services/
-│   │
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-│
-├── .env.example
-├── .gitignore
-├── package.json
-└── vite.config.js
-```
+The frontend dev server opens at `http://localhost:3000`.
 
 ---
 
-##  Security & Authentication
+## Production Deployment
 
-- Firebase Authentication integration.
-- Protected routes for authenticated users.
-- Role-based UI access.
-- Separate student and admin interfaces.
-- Environment variables used for configuration.
+- **Frontend**: Deploy `/frontend` to **Vercel**. Set environment variables `VITE_*`.
+- **Backend**: Deploy `/backend` to **Render** or **Railway**. Set `MONGO_URI`, `FIREBASE_*`, `AI_API_KEY`.
 
 ---
 
-## 📱 Responsive Design
+## License
 
-Acadex frontend is designed to provide a consistent user experience across:
-
-- Desktop computers.
-- Tablets.
-- Mobile devices.
-
----
-
-## 📄 License
-
-Created for academic tracking and engineering examination preparation.
-
-© 2026 **Acadex**. All rights reserved.
+Created for academic tracking & engineering exam preparation. © 2026 Acadex.
